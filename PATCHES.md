@@ -11,7 +11,14 @@ mode without `-t`.
 
 ## The game
 
-Unchanged. No file under `src/` differs from `v1.15.1`.
+Unchanged. One upstream fix is added on top of `v1.15.1`, taken on
+2026-12-06 from upstream's `release` branch ahead of its next release:
+
+- **Title screen hang in the terminal build** (upstream 2db9c54, #854,
+  2026-09-10): the first frame delay overflowed a `short`, so the curses
+  title screen could freeze for up to 32 seconds on startup. Only
+  `src/platform/curses-platform.c` changes; dungeons, saves and
+  recordings are the same as 1.15.1's.
 
 ## Packaging (new files)
 
