@@ -1,9 +1,10 @@
 # Changes from upstream
 
-This is the Asciiverse packaging of Brogue: Community Edition 1.15.1
+This is the Asciiverse packaging of Brogue: Community Edition 1.16
 (AGPL-3.0-or-later), Brian Walker's roguelike as kept by the Brogue CE
-team (github.com/tmewett/BrogueCE). `main` starts at upstream's `v1.15.1`
-tag, with upstream's history; the `upstream` remote points there.
+team (github.com/tmewett/BrogueCE). `main` is upstream's `v1.16` tag,
+with upstream's history, and our packaging on top; the `upstream` remote
+points there.
 
 We ship the terminal (ncurses) version only: built with `TERMINAL=YES
 GRAPHICS=NO`, it needs no SDL and no data files, and starts in terminal
@@ -11,14 +12,9 @@ mode without `-t`.
 
 ## The game
 
-Unchanged. One upstream fix is added on top of `v1.15.1`, taken on
-2026-12-06 from upstream's `release` branch ahead of its next release:
-
-- **Title screen hang in the terminal build** (upstream 2db9c54, #854,
-  2026-09-10): the first frame delay overflowed a `short`, so the curses
-  title screen could freeze for up to 32 seconds on startup. Only
-  `src/platform/curses-platform.c` changes; dungeons, saves and
-  recordings are the same as 1.15.1's.
+Unchanged: the game is upstream's `v1.16` as released. Its settings file
+(`brogue_config.json`, new in 1.16) is written beside the saves, in the
+folder the start script runs it from.
 
 ## Packaging (new files)
 
