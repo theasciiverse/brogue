@@ -35,8 +35,24 @@ folder the start script runs it from.
 - `asciiverse/record-preview.py`: records the catalog preview at 100x34
   with a pilot that reads the screen through pyte; the kept take is
   `asciiverse/brogue.cast`.
+- Windows x64 and ARM64 (since v1.16-av.2), `asciiverse/windows/`:
+  `asciiverse/build.sh` runs upstream's own Windows build
+  (`SYSTEM=WINDOWS`, with its icon and manifest) in MSYS2 (UCRT64 gcc for
+  x64, CLANGARM64 clang for ARM64), but the terminal version against
+  PDCurses 3.9 (`win-pdcurses.sh`, pinned, wide characters and UTF-8,
+  linked statically) instead of SDL, so it draws in the Windows console
+  and needs only Windows' own DLLs. `ncurses.h` stands in for
+  `<ncurses.h>`: PDCurses' header, without its old `BUTTON_PRESSED`
+  macro, which clashed with a button state of that name in `Rogue.h`
+  (`term.c` uses the ncurses mouse names, `PDC_NCMOUSE`).
+  `brogue-start.c` is the start program, `brogue.exe` at the top of the
+  archive, doing what `asciiverse/brogue` does: saves, scores and the
+  keymap in `%APPDATA%\Brogue`, the game in `lib\brogue.exe`. No game
+  code changed.
 - `.github/workflows/release.yml`: builds all of it on a tag. Upstream's
-  own workflows are left as they are.
+  own workflows are left as they are. Both macOS builds run on the Intel
+  runner (arm64 cross-compiled with `-arch`), since the arm64 runners
+  were often not available.
 - `.gitignore`: `stage/` and `dist/`.
 
 ## Not changed
@@ -45,4 +61,3 @@ folder the start script runs it from.
   window to grow (xterm's resize sequence) and otherwise waits, showing
   the size it needs.
 - No graphical (SDL) version, no tiles.
-- No Windows build.

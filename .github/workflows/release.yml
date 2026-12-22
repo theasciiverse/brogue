@@ -9,7 +9,9 @@
 #
 # Tags look like v1.15.1-av.1: upstream's version, then our packaging release.
 # Linux builds are fully static (Alpine); macOS builds both architectures on
-# one runner against the system's ncurses. No Windows build yet.
+# one runner against the system's ncurses. Windows x64 and ARM64: upstream's
+# Windows build in MSYS2, the terminal version against PDCurses, static
+# (brogue-<target>.zip, brogue.exe the start program).
 
 name: release
 
@@ -77,7 +79,9 @@ jobs:
         include:
           - { target: x86_64-apple-darwin, arch: x86_64 }
           - { target: aarch64-apple-darwin, arch: arm64 }
-    runs-on: macos-15
+    # Intel runner for both: the arm64 ones were often not available,
+    # and -arch builds either architecture there
+    runs-on: macos-15-intel
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
     steps:
@@ -102,8 +106,54 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-pc-windows-gnu, runner: windows-2025, sys: UCRT64, pkg: mingw-w64-ucrt-x86_64, cc: gcc }
+          - { target: aarch64-pc-windows-gnu, runner: windows-11-arm, sys: CLANGARM64, pkg: mingw-w64-clang-aarch64, cc: clang }
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      # LF line endings, as in the repository
+      - run: git config --global core.autocrlf false
+        shell: pwsh
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.sys }}
+          update: false
+          install: git make zip ${{ matrix.pkg }}-${{ matrix.cc }}
+
+      - name: Build
+        env:
+          CC: ${{ matrix.cc }}
+        run: |
+          sh asciiverse/build.sh
+          for f in bin/brogue.exe bin/brogue-start.exe; do
+            echo "$f:"; objdump -p "$f" | sed -n 's/^[[:space:]]*DLL Name: /  /p'
+          done
+
+      - name: Package for av
+        run: |
+          sh asciiverse/stage.sh
+          mkdir -p dist
+          (cd stage && zip -q -r "../dist/$ID-${{ matrix.target }}.zip" .)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+
   release:
-    needs: [linux, macos]
+    needs: [linux, macos, windows]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4

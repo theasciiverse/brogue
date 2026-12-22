@@ -17,3 +17,5 @@ anything we do change in PATCHES.md, small enough to offer upstream.
 - Needs 100x34. The preview is recorded at 100x34 and cropped to 100x30
   by the manifest (hub/RECORDING.md).
 - Preview: `python3 asciiverse/record-preview.py` (needs pyte).
+- Windows x64/ARM64 (2026-12-22): MSYS2, PDCurses, static; see
+  asciiverse/windows/ and PATCHES.md. Saves in %APPDATA%\Brogue.
